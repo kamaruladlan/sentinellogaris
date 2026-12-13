@@ -1,13 +1,3 @@
-# --- Stage 1: build front-end assets (Vite + Tailwind) ---
-FROM node:22-bookworm-slim AS assets
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY vite.config.js tailwind.config.js postcss.config.js ./
-COPY resources ./resources
-RUN npm run build
-
-# --- Stage 2: PHP + Apache runtime ---
 FROM php:8.4-apache
 
 RUN apt-get update \
@@ -27,7 +17,6 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 COPY . .
-COPY --from=assets /app/public/build ./public/build
 
 RUN composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction \
     && chown -R www-data:www-data storage bootstrap/cache \

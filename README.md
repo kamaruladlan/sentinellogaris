@@ -1,58 +1,137 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SentinelLog – Security Incident Register
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+SentinelLog is a small web-based management system for an IT team to **record, view, update and delete security incidents**.
+It was built for **BICS 2306 Software Engineering (Sem 1, 2026/2027)** with **Laravel + MySQL**.
 
-## About Laravel
+## Modules (4)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| # | Module | What it does |
+|---|--------|--------------|
+| 1 | Authentication | Log in / log out. Two roles: **IT Staff** and **IT Team Lead** |
+| 2 | Incident Management (CRUD) | Record (Create), View list + details (Read), Update, Delete (Team Lead only) |
+| 3 | Search & Filter | Search by title / reference no. / asset; filter by status, severity, category |
+| 4 | Dashboard | Totals by status and severity, and a "needs attention" list of open High/Critical incidents |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## What is in this folder
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Only the files we wrote are here. They go **on top of** a fresh Laravel project. Setup step 3 tells you how.
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+app/Http/Controllers/AuthController.php
+app/Http/Controllers/DashboardController.php
+app/Http/Controllers/IncidentController.php
+app/Models/Category.php
+app/Models/Incident.php
+app/Models/User.php                 (replaces Laravel's default)
+database/migrations/2026_11_25_000001_add_role_to_users_table.php
+database/migrations/2026_11_25_000002_create_categories_table.php
+database/migrations/2026_11_25_000003_create_incidents_table.php
+database/seeders/DatabaseSeeder.php (replaces Laravel's default)
+public/css/sentinellog.css
+resources/views/...                 (layout, login, dashboard, incidents/*)
+routes/web.php                      (replaces Laravel's default)
+tests/Feature/RecordIncidentTest.php
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Setup (Windows + XAMPP)
 
-## Contributing
+### 1. Install the tools (each member)
+- **XAMPP**: you need Apache and MySQL. Choose a version whose PHP meets the requirement of the Laravel version you install. Check the "Server Requirements" on laravel.com/docs.
+- **Composer**: https://getcomposer.org. During setup, point it to `C:\xampp\php\php.exe`.
+- **Git**: https://git-scm.com
+- **VS Code**: optional, but recommended.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+In `C:\xampp\php\php.ini`, make sure these lines do **not** start with `;`:
+`extension=zip`, `extension=fileinfo`, `extension=pdo_mysql`, `extension=mbstring`, `extension=openssl`.
 
-## Code of Conduct
+### 2. Create a fresh Laravel project
+```bash
+cd C:\xampp\htdocs
+composer create-project laravel/laravel sentinellog
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Copy our files in
+Copy every folder from this package (`app`, `database`, `public`, `resources`, `routes`, `tests`) into `C:\xampp\htdocs\sentinellog`.
+Choose **Replace** when Windows asks.
 
-## Security Vulnerabilities
+### 4. Create the database
+1. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+2. Open http://localhost/phpmyadmin.
+3. Create a new database named `sentinellog` with collation `utf8mb4_unicode_ci`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 5. Point Laravel to MySQL
+Open `sentinellog\.env` and set:
+```
+APP_NAME=SentinelLog
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=sentinellog
+DB_USERNAME=root
+DB_PASSWORD=
+```
+Delete the `#` in front of these lines if there is one.
 
-## License
+### 6. Build the tables and sample data, then run
+```bash
+cd C:\xampp\htdocs\sentinellog
+php artisan migrate:fresh --seed
+php artisan serve
+```
+Open **http://127.0.0.1:8000** in Google Chrome.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Role | Email | Password |
+|------|-------|----------|
+| IT Team Lead (can delete) | lead@sentinellog.test | password |
+| IT Staff | staff@sentinellog.test | password |
+
+### 7. Run the automated tests (optional)
+```bash
+php artisan test
+```
+
+## Team workflow with GitHub
+
+**The leader (once):**
+1. On github.com, click **New repository** and name it `sentinellog`. Leave "Add a README" unticked.
+2. Do steps 1–6 above on your own PC, then run this in the `sentinellog` folder:
+   ```bash
+   git init
+   git add .
+   git commit -m "SentinelLog prototype"
+   git branch -M main
+   git remote add origin https://github.com/<your-username>/sentinellog.git
+   git push -u origin main
+   ```
+   Laravel's own `.gitignore` already keeps `.env` and `vendor/` out of the repository.
+3. On GitHub, open **Settings → Collaborators** and invite each member.
+
+**Each member:**
+```bash
+cd C:\xampp\htdocs
+git clone https://github.com/<leader-username>/sentinellog.git
+cd sentinellog
+composer install
+copy .env.example .env
+php artisan key:generate
+```
+Next, edit `.env` as in step 5 and create the database as in step 4. Then run `php artisan migrate:fresh --seed` and `php artisan serve`.
+
+**Before you change anything**, run `git pull`. **After a change**, run `git add .`, then `git commit -m "what you changed"`, then `git push`.
+
+## Business rules (used in the test cases)
+- Title: required, at most **150** characters.
+- Category, Severity (Low / Medium / High / Critical), Status (Open / Investigating / Resolved / Closed): required.
+- Affected asset: required, at most 100 characters.
+- Date detected: required, **cannot be later than today**.
+- Description: required, **10 to 2000** characters.
+- Action taken: optional.
+- The reference number is generated automatically as `INC-YYYY-NNNN`.
+- Only the **IT Team Lead** can delete an incident.
+- If the severity is **Critical**, the system shows an alert to notify the Team Lead.
+
+## Troubleshooting
+- **"could not find driver"**: enable `extension=pdo_mysql` in php.ini, then restart your terminal.
+- **"Access denied for user root"**: check `DB_PASSWORD` in `.env`. XAMPP's default password is empty.
+- **The page has no styling**: make sure `public/css/sentinellog.css` was copied.
+- **Changes to `.env` do nothing**: run `php artisan config:clear`.
